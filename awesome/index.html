@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>awesome — 강의 사진 수첩</title>
+<meta name="description" content="강의 현장에서 찍은 사진·영상을 강의별 드라이브 폴더로 보내는 앱">
+<meta name="theme-color" content="#f4f6f8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#1f2228; --muted:#7b828d; --line:#e3e7ec;
+  --pink:#ff3d7f; --pink-d:#e02a69; --ok:#1c9c5b; --err:#d93636;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* 위쪽 바로가기 */
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.links button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 0;color:#59606b;font-weight:500}
+.links button:active{background:#eef1f4}
+
+/* 머리말 */
+.head{display:flex;align-items:center;gap:14px;margin:18px 0 14px}
+.mascot{font-size:46px;line-height:1;width:64px;text-align:center}
+.head h1{margin:0;font-size:28px;letter-spacing:-.03em}
+.head p{margin:2px 0 0;color:var(--muted)}
+.gear{margin-left:auto;background:none;border:0;font-size:22px;padding:8px;color:var(--muted)}
+
+.label{display:flex;gap:10px;align-items:baseline;color:var(--muted);margin:6px 2px 8px}
+.label small{font-size:14px}
+.row{display:flex;gap:8px}
+select,input[type=text],input[type=url],input[type=password],input[type=date]{
+  width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 14px;outline:0}
+select{appearance:none;-webkit-appearance:none;font-size:18px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%23555' stroke-width='1.6'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select:focus,input:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.plus{flex:none;width:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:24px}
+
+.drop{display:block;margin:12px 0;background:var(--card);border:1.5px dashed #c2c8d0;border-radius:14px;
+  text-align:center;padding:44px 12px;cursor:pointer}
+.drop.over{border-color:var(--pink);background:#fff5f9}
+.drop b{display:block;font-size:17px;font-weight:600}
+.drop span{color:var(--muted);font-size:15px}
+.drop input{display:none}
+
+.go{width:100%;border:0;border-radius:12px;background:var(--pink);color:#fff;font-size:18px;font-weight:600;padding:18px}
+.go:active{background:var(--pink-d)}
+.go:disabled{background:#f3a9c2;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);margin-top:8px}
+
+.files{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.files li{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.files li .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffe3ed;transition:width .2s}
+.files li>*:not(.bar){position:relative}
+.files li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li .sz{color:var(--muted);flex:none}
+.files li.done .sz{color:var(--ok);font-weight:600}
+.files li.fail .sz{color:var(--err);font-weight:600}
+.status{margin:10px 2px;font-size:17px;font-weight:500}
+.status.err{color:var(--err)}
+.status.ok{color:var(--ok)}
+
+/* 아래 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:24px 0;color:#59606b;font-weight:500}
+nav button.on{background:var(--ink);color:#fff}
+
+/* 홈, 준비중 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:4px 0;color:#59606b;font-size:15px}
+.hist{list-style:none;margin:8px 0 0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.hist li:first-child{border-top:0}
+.hist em{font-style:normal;color:var(--muted);flex:none}
+
+/* 대화상자 */
+dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(20,22,26,.45)}
+dialog h2{margin:0 0 12px;font-size:19px}
+dialog label{display:block;margin:12px 0 6px;font-size:14px;color:var(--muted)}
+dialog .row{margin-top:16px}
+dialog .row .go{padding:14px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="links">
+    <button data-link="insta">인스타</button>
+    <button data-link="youtube">유튜브</button>
+    <button data-link="home">홈페이지</button>
+  </div>
+
+  <!-- 홈 -->
+  <section id="tab-home" hidden>
+    <div class="head"><div class="mascot">🐥</div><div><h1>awesome</h1><p>강의 사진 수첩</p></div><button class="gear" id="gear1" aria-label="설정">⚙️</button></div>
+    <div class="card" id="setupCard" hidden>
+      <h3>먼저 연결이 필요해요</h3>
+      <p>⚙️ 설정에서 드라이브 연결 주소와 PIN을 넣어 주세요. 방법은 README.md에 있어요.</p>
+    </div>
+    <div class="card">
+      <h3>오늘 이후 올린 기록</h3>
+      <ul class="hist" id="hist"></ul>
+      <p id="histEmpty">아직 올린 기록이 없어요.</p>
+    </div>
+  </section>
+
+  <!-- 사진 -->
+  <section id="tab-photo">
+    <div class="head"><div class="mascot">🐥</div><div><h1>사진 올리기</h1><p>콩이가 폴더까지 배달할게요</p></div><button class="gear" id="gear2" aria-label="설정">⚙️</button></div>
+    <div class="label">어느 강의 폴더예요? <small>오늘~7일 전</small></div>
+    <div class="row">
+      <select id="folder" aria-label="강의 폴더"></select>
+      <button class="plus" id="newFolder" aria-label="새 강의 폴더">＋</button>
+    </div>
+    <label class="drop" id="drop">
+      <b>사진 · 영상을 끌어다 놓거나 눌러서 고르기</b><span>개수 제한 없음</span>
+      <input type="file" id="file" accept="image/*,video/*" multiple>
+    </label>
+    <ul class="files" id="files"></ul>
+    <button class="go" id="go" disabled>올리기</button>
+    <button class="go ghost" id="retry" hidden>실패한 것만 다시 올리기</button>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <!-- 카드뉴스 / 영상 -->
+  <section id="tab-card" hidden>
+    <div class="head"><div class="mascot">🐥</div><div><h1>카드뉴스</h1><p>다음 단계예요</p></div></div>
+    <div class="card"><h3>준비 중</h3><p>올린 사진으로 인스타 카드뉴스 초안을 만드는 자리예요.</p></div>
+  </section>
+  <section id="tab-video" hidden>
+    <div class="head"><div class="mascot">🐥</div><div><h1>영상</h1><p>다음 단계예요</p></div></div>
+    <div class="card"><h3>준비 중</h3><p>올린 영상을 유튜브 쇼츠 예약 대기열에 넣는 자리예요.</p></div>
+  </section>
+</div>
+
+<nav>
+  <button data-tab="home">홈</button>
+  <button data-tab="photo" class="on">사진</button>
+  <button data-tab="card">카드뉴스</button>
+  <button data-tab="video">영상</button>
+</nav>
+
+<!-- 설정 -->
+<dialog id="settings">
+  <h2>설정</h2>
+  <label for="cfgUrl">드라이브 연결 주소 (Apps Script 웹 앱)</label>
+  <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+  <label for="cfgPin">PIN</label>
+  <input type="password" id="cfgPin" autocomplete="off" inputmode="numeric">
+  <label for="cfgInsta">인스타 주소</label><input type="url" id="cfgInsta" placeholder="https://instagram.com/…">
+  <label for="cfgYoutube">유튜브 주소</label><input type="url" id="cfgYoutube" placeholder="https://youtube.com/@…">
+  <label for="cfgHome">홈페이지 주소</label><input type="url" id="cfgHome" placeholder="https://…">
+  <p class="hint">이 기기의 브라우저에만 저장돼요.</p>
+  <div class="row"><button class="go ghost" id="cfgCancel" style="margin:0">닫기</button><button class="go" id="cfgSave">저장</button></div>
+</dialog>
+
+<!-- 새 폴더 -->
+<dialog id="newDlg">
+  <h2>새 강의 폴더</h2>
+  <label for="nfDate">날짜</label><input type="date" id="nfDate">
+  <label for="nfOrg">기관</label><input type="text" id="nfOrg" placeholder="홍익대">
+  <label for="nfTopic">주제</label><input type="text" id="nfTopic" placeholder="엑셀AI">
+  <p class="hint" id="nfPreview"></p>
+  <div class="row"><button class="go ghost" id="nfCancel" style="margin:0">닫기</button><button class="go" id="nfMake">만들기</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CFG_KEY='awesome.cfg.v1', HIST_KEY='awesome.hist.v1';
+let cfg={url:'',pin:'',insta:'',youtube:'',home:''};
+let hist=[];
+try{ Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
+try{ hist=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')||[]; }catch(e){}
+const saveCfg=()=>{ try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg));}catch(e){} };
+const saveHist=()=>{ try{localStorage.setItem(HIST_KEY,JSON.stringify(hist.slice(0,30)));}catch(e){} };
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
+const sizeText=b=>b>=1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+
+/* ---------- 탭 ---------- */
+function showTab(name){
+  ['home','photo','card','video'].forEach(t=>{ $('#tab-'+t).hidden = t!==name; });
+  $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  if(name==='home') renderHome();
+}
+$$('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* ---------- 바로가기 ---------- */
+$$('.links button').forEach(b=>b.addEventListener('click',()=>{
+  const u=cfg[b.dataset.link];
+  if(!u){ toast('⚙️ 설정에서 주소를 넣어 주세요'); return; }
+  window.open(u,'_blank','noopener');
+}));
+
+/* ---------- 서버 호출 ---------- */
+async function api(body){
+  if(!cfg.url) throw new Error('설정에서 연결 주소를 넣어 주세요');
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(Object.assign({pin:cfg.pin},body))});
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error||'요청 실패');
+  return j;
+}
+
+/* ---------- 폴더 목록 ---------- */
+let folders=[];
+function renderFolders(sel){
+  const el=$('#folder');
+  el.innerHTML='';
+  if(!folders.length){ const o=document.createElement('option'); o.value=''; o.textContent='폴더가 없어요 — ＋ 로 만들어 주세요'; el.appendChild(o); }
+  folders.forEach(f=>{ const o=document.createElement('option'); o.value=f.id; o.textContent=f.name; el.appendChild(o); });
+  if(sel) el.value=sel;
+  refreshGo();
+}
+async function loadFolders(sel){
+  if(!cfg.url){ renderFolders(); setStatus('⚙️ 설정에서 연결 주소와 PIN을 넣어 주세요','err'); return; }
+  try{ folders=(await api({action:'list',days:7})).folders; setStatus(''); renderFolders(sel); }
+  catch(e){ folders=[]; renderFolders(); setStatus('폴더를 불러오지 못했어요: '+e.message,'err'); }
+}
+
+/* ---------- 새 폴더 ---------- */
+const nfName=()=>($('#nfDate').value||'').replace(/-/g,'')+'_'+$('#nfOrg').value.trim()+'_'+$('#nfTopic').value.trim();
+function nfUpdate(){ $('#nfPreview').textContent='폴더 이름: '+nfName(); }
+$('#newFolder').addEventListener('click',()=>{
+  const d=new Date(); $('#nfDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  nfUpdate(); $('#newDlg').showModal();
+});
+['#nfDate','#nfOrg','#nfTopic'].forEach(s=>$(s).addEventListener('input',nfUpdate));
+$('#nfCancel').addEventListener('click',()=>$('#newDlg').close());
+$('#nfMake').addEventListener('click',async()=>{
+  if(!$('#nfOrg').value.trim()||!$('#nfTopic').value.trim()){ toast('기관과 주제를 적어 주세요'); return; }
+  try{ const j=await api({action:'create',name:nfName()}); $('#newDlg').close(); toast('폴더를 만들었어요'); await loadFolders(j.folder.id); }
+  catch(e){ toast(e.message); }
+});
+
+/* ---------- 파일 선택 ---------- */
+let queue=[]; // {file,state:'wait'|'up'|'done'|'fail',li}
+let busy=false;
+function addFiles(list){
+  [...list].forEach(f=>{
+    if(!/^(image|video)\//.test(f.type) && !/\.(jpe?g|png|heic|webp|gif|mp4|mov|m4v)$/i.test(f.name)) return;
+    if(queue.some(q=>q.file.name===f.name && q.file.size===f.size && q.state!=='done')) return;
+    queue.push({file:f,state:'wait'});
+  });
+  renderQueue();
+}
+function renderQueue(){
+  const ul=$('#files'); ul.innerHTML='';
+  queue.forEach(q=>{
+    const li=document.createElement('li');
+    li.className=q.state==='done'?'done':q.state==='fail'?'fail':'';
+    li.innerHTML='<i class="bar"></i><span class="nm"></span><span class="sz"></span>';
+    li.querySelector('.nm').textContent=q.file.name;
+    li.querySelector('.sz').textContent=q.state==='done'?'완료 ✓':q.state==='fail'?'실패':sizeText(q.file.size);
+    q.li=li; ul.appendChild(li);
+  });
+  refreshGo();
+}
+function refreshGo(){
+  const waiting=queue.filter(q=>q.state==='wait'||q.state==='fail').length;
+  const go=$('#go');
+  go.disabled = busy || !waiting || !$('#folder').value;
+  go.textContent = waiting? waiting+'개 올리기':'올리기';
+  $('#retry').hidden = busy || !queue.some(q=>q.state==='fail');
+}
+$('#file').addEventListener('change',e=>{ addFiles(e.target.files); e.target.value=''; });
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('#folder').addEventListener('change',refreshGo);
+
+/* ---------- 올리기 ---------- */
+function setStatus(t,cls){ const s=$('#status'); s.textContent=t; s.className='status'+(cls?' '+cls:''); }
+function mimeOf(f){
+  if(f.type) return f.type;
+  const e=(f.name.split('.').pop()||'').toLowerCase();
+  return ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',mov:'video/quicktime',m4v:'video/mp4'})[e]||'application/octet-stream';
+}
+function putXhr(url,file,mime,onp){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest(); x.open('PUT',url);
+    x.setRequestHeader('Content-Type',mime);
+    x.upload.onprogress=e=>{ if(e.lengthComputable) onp(e.loaded/e.total); };
+    x.onload=()=>{ x.status>=200&&x.status<300 ? res(x.responseText) : rej(new Error('전송 오류 '+x.status)); };
+    x.onerror=()=>rej(new Error('network'));
+    x.send(file);
+  });
+}
+const toB64=f=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(new Error('파일 읽기 실패')); r.readAsDataURL(f); });
+
+async function uploadOne(q,folderId){
+  const f=q.file, mime=mimeOf(f), bar=q.li.querySelector('.bar');
+  const prog=p=>{ bar.style.width=Math.round(p*100)+'%'; };
+  try{
+    const init=await api({action:'init',folderId,name:f.name,mime,size:f.size,origin:location.origin});
+    await putXhr(init.uploadUrl,f,mime,prog);
+  }catch(e){
+    // 브라우저 직접 전송이 막힌 경우: 작은 파일만 서버 경유로 다시 시도
+    if(f.size>18*1048576) throw e;
+    await api({action:'put',folderId,name:f.name,mime,data:await toB64(f)});
+  }
+  prog(1);
+}
+async function run(){
+  if(busy) return;
+  const folderId=$('#folder').value; if(!folderId) return;
+  const folderName=$('#folder').selectedOptions[0].textContent;
+  const todo=queue.filter(q=>q.state==='wait'||q.state==='fail');
+  if(!todo.length) return;
+  busy=true; refreshGo(); $('#go').disabled=true;
+  let wake=null; try{ wake=await navigator.wakeLock?.request('screen'); }catch(e){}
+  const beforeUnload=e=>{ e.preventDefault(); e.returnValue=''; };
+  addEventListener('beforeunload',beforeUnload);
+  let finished=0, ok=0, i=0;
+  const total=todo.length;
+  setStatus('0/'+total+'개 처리 중');
+  const worker=async()=>{
+    while(i<todo.length){
+      const q=todo[i++]; q.state='up';
+      try{ await uploadOne(q,folderId); q.state='done'; ok++; }
+      catch(e){ q.state='fail'; }
+      finished++;
+      const li=q.li; li.className=q.state==='done'?'done':'fail';
+      li.querySelector('.sz').textContent=q.state==='done'?'완료 ✓':'실패';
+      setStatus(finished+'/'+total+'개 처리 중');
+    }
+  };
+  await Promise.all([worker(),worker()]);
+  removeEventListener('beforeunload',beforeUnload);
+  try{ wake&&wake.release(); }catch(e){}
+  busy=false;
+  const fail=total-ok;
+  if(ok){ hist.unshift({t:Date.now(),folder:folderName,n:ok}); saveHist(); }
+  setStatus(fail? ok+'개 완료, '+fail+'개 실패 — 다시 올려 볼까요?' : '✅ '+ok+'개 모두 '+folderName+' 폴더에 넣었어요','' + (fail?'err':'ok'));
+  refreshGo();
+}
+$('#go').addEventListener('click',()=>run());
+$('#retry').addEventListener('click',()=>run());
+
+/* ---------- 홈 ---------- */
+function renderHome(){
+  $('#setupCard').hidden=!!cfg.url;
+  const ul=$('#hist'); ul.innerHTML='';
+  hist.slice(0,8).forEach(h=>{
+    const li=document.createElement('li'); const d=new Date(h.t);
+    li.innerHTML='<span></span><em></em>';
+    li.firstChild.textContent=h.folder+' · '+h.n+'개';
+    li.lastChild.textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    ul.appendChild(li);
+  });
+  $('#histEmpty').hidden=hist.length>0;
+}
+
+/* ---------- 설정 ---------- */
+function openSettings(){
+  $('#cfgUrl').value=cfg.url; $('#cfgPin').value=cfg.pin;
+  $('#cfgInsta').value=cfg.insta; $('#cfgYoutube').value=cfg.youtube; $('#cfgHome').value=cfg.home;
+  $('#settings').showModal();
+}
+$('#gear1').addEventListener('click',openSettings);
+$('#gear2').addEventListener('click',openSettings);
+$('#cfgCancel').addEventListener('click',()=>$('#settings').close());
+$('#cfgSave').addEventListener('click',()=>{
+  const url=$('#cfgUrl').value.trim();
+  if(url && !/^https:\/\/script\.google\.com\/.+/.test(url)){ toast('주소가 https://script.google.com/…/exec 형식이어야 해요'); return; }
+  cfg={url,pin:$('#cfgPin').value,insta:$('#cfgInsta').value.trim(),youtube:$('#cfgYoutube').value.trim(),home:$('#cfgHome').value.trim()};
+  saveCfg(); $('#settings').close(); toast('저장했어요'); loadFolders(); renderHome();
+});
+
+loadFolders();
+})();
+</script>
+</body>
+</html>
