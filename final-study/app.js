@@ -822,14 +822,14 @@
       var k = S.kids[c.id];
       var checked = (k.checks[day.date] || []).length;
       var items = (day.study.items || []).length;
-      var stamp = k.stamps[day.date] ? 'O' : '—';
+      var stamp = k.stamps[day.date] ? '●' : '○';
       var tcount = k.timer[day.date] || 0;
       var stampTotal = Object.keys(k.stamps).length;
       h += '<div class="kid-row"><span class="kid-face" data-c="' + c.id + '">' + c.face + '</span>' +
         '<span><span class="kid-name">' + c.name + '</span><br><span class="kid-stats">' +
         '오늘 ' + checked + '/' + items + ' · 타이머 ' + tcount + '번 · 오답 ' + k.wrong.length + '개</span></span>' +
-        '<span style="text-align:right"><span class="stat-big">' + stamp + '</span><br>' +
-        '<span class="wsum">도장 ' + stampTotal + '개</span></span></div>';
+        '<span style="text-align:right"><span class="stat-big" style="' + (k.stamps[day.date] ? '' : 'color:#C8C2B4') + '">' + stamp + '</span><br>' +
+        '<span class="wsum">누적 도장 ' + stampTotal + '개</span></span></div>';
     });
     h += '</div>';
 
