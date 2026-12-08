@@ -12,7 +12,7 @@
   ];
 
   /* ---------- 저장 ---------- */
-  function blankKid() { return { checks: {}, stamps: {}, timer: {}, wrong: [], cn: {}, en: {} }; }
+  function blankKid() { return { checks: {}, stamps: {}, timer: {}, timerMin: {}, wrong: [], cn: {}, en: {} }; }
   function blank() {
     return { v: 1, child: null, kids: { yeseo: blankKid(), yeju: blankKid(), yeeun: blankKid() } };
   }
@@ -31,6 +31,7 @@
         b.checks = k.checks || {};
         b.stamps = k.stamps || {};
         b.timer = k.timer || {};
+        b.timerMin = k.timerMin || {};
         b.wrong = Array.isArray(k.wrong) ? k.wrong : [];
         b.cn = k.cn || {};
         b.en = k.en || {};
@@ -732,7 +733,7 @@
       h += '<button class="btn btn-line" data-act="reset" type="button">처음으로</button>';
     }
     h += '</div>';
-    h += '<div class="timer-foot">오늘 타이머 ' + count + '번 · ' + (15 * count) + '분 넘게 했어요</div>';
+    h += '<div class="timer-foot">오늘 타이머 ' + count + '번 · ' + (k.timerMin && k.timerMin[today] ? k.timerMin[today] : 0) + '분 했어요</div>';
     h += '</div>';
     h += '<div class="card" style="margin-top:16px"><div class="card-title">이렇게 써요</div><ul class="plain" style="font-size:14px;color:var(--ink2)">' +
       '<li>오늘 할 일에서 과목을 정하고 15분을 재요.</li>' +
@@ -763,6 +764,8 @@
         var k = kid();
         var today = todayStr();
         k.timer[today] = (k.timer[today] || 0) + 1;
+        k.timerMin = k.timerMin || {};
+        k.timerMin[today] = (k.timerMin[today] || 0) + ui.timer.min;
         save();
         beep();
         renderTimer();
