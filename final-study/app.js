@@ -256,8 +256,6 @@
     var stamped = !!k.stamps[day.date];
 
     var h = '';
-    h += '<h2 class="day-title" style="font-size:15px;font-weight:800;color:var(--ink2);margin:6px 0 10px">' +
-      esc(day.tag) + ' <span class="card-hint">' + esc(ddayLabel(day.date)) + '</span></h2>';
 
     if (day.exams) {
       h += '<div class="card exam-card"><div class="card-title">오늘 시험</div><ul class="plain">';
@@ -321,7 +319,9 @@
 
     el('today-body').innerHTML = h;
     el('day-date').textContent = mdLabel(day.date) + ' (' + day.dow + ')';
-    el('day-dday').textContent = ddayLabel(day.date);
+    var dd = el('day-dday');
+    dd.textContent = day.tag + ' · ' + ddayLabel(day.date);
+    dd.className = 'day-dday dday--' + day.tagType;
     el('day-prev').disabled = ui.day === 0;
     el('day-next').disabled = ui.day === DAYS.length - 1;
     var isToday = day.date === todayStr();
@@ -376,7 +376,7 @@
 
     h += '<div class="cn-nums">';
     CN.sentences.forEach(function (s) {
-      h += '<button class="cn-num' + (s.no === no ? ' current' : '') + '" data-act="cn-no" data-no="' + s.no + '" type="button" data-state="' + (k.cn[s.no] || '') + '>' + s.no + '</button>';
+      h += '<button class="cn-num' + (s.no === no ? ' current' : '') + '" data-act="cn-no" data-no="' + s.no + '" type="button" data-state="' + (k.cn[s.no] || '') + '">' + s.no + '</button>';
     });
     h += '</div>';
 
