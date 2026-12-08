@@ -294,8 +294,9 @@
 
     /* 도장 */
     h += '<div class="card stamp-card"><div class="stamp-info">' +
-      (stamped ? '<b>오늘 도장 받았어요</b><br>내일 또 만나요' :
-        (allDone ? '<b>다 했어요!</b><br>도장을 받아요' : '<b>' + done + ' / ' + items.length + '</b> 다 하면 도장')) +
+      (items.length === 0 ? '<b>오늘은 쉬는 날</b><br>내일부터 방학 계획' :
+        stamped ? '<b>오늘 도장 받았어요</b><br>내일 또 만나요' :
+          allDone ? '<b>다 했어요!</b><br>도장을 받아요' : '<b>' + done + ' / ' + items.length + '</b> 다 하면 도장') +
       '</div><button class="btn" data-act="stamp" type="button"' + (allDone && !stamped ? '' : ' disabled') + '>' +
       (stamped ? '도장 완료' : '도장 받기') + '</button></div>';
 
@@ -316,6 +317,14 @@
     h += '<details class="block"><summary>아직 정할 것 (어른용)</summary><div class="block-body"><ul class="plain" style="font-size:14px;color:var(--ink2)">';
     D.schedule.checklist.forEach(function (r) { h += '<li>' + esc(r) + '</li>'; });
     h += '</ul></div></details>';
+
+    /* 원본 링크 */
+    if (D.schedule.links && (D.schedule.links.pdf || D.schedule.links.md)) {
+      h += '<div class="links-row" style="margin:4px 0 14px">';
+      if (D.schedule.links.pdf) h += '<a href="' + D.schedule.links.pdf + '" target="_blank" rel="noopener">인쇄용 시간표 PDF</a>';
+      if (D.schedule.links.md) h += '<a href="' + D.schedule.links.md + '" target="_blank" rel="noopener">스케줄 원본(MD)</a>';
+      h += '</div>';
+    }
 
     el('today-body').innerHTML = h;
     el('day-date').textContent = mdLabel(day.date) + ' (' + day.dow + ')';
