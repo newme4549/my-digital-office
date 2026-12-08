@@ -8,3 +8,4 @@
 | `/onestop/` | `onestop/index.html` | 큐리어스 원스탑 앱 |
 
 두 페이지 모두 단일 HTML 파일입니다. 사진과 스타일이 파일 안에 들어 있어 다른 파일 없이도 그대로 열립니다.
+| `/final-study/` | `final-study/index.html` | 삼둥이 기말 자습실 (예서·예주·예은 자습 웹앱, 2026-12) |
